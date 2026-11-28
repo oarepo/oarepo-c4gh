@@ -51,6 +51,8 @@ class StreamHeader(Header):
         reader_key_or_collection: Union[Key, KeyCollection],
         istream: io.RawIOBase,
         analyzer: Analyzer = None,
+        max_packets: int = None,
+        max_packet_length: int = None,
     ) -> None:
         """Checks the Crypt4GH container signature, version and header
         packet count. The header packets are loaded lazily when needed.
@@ -60,6 +62,10 @@ class StreamHeader(Header):
                 packets (must include the private part) or collection of keys
             istream: the container input stream
             analyzer: analyzer for storing packet readability information
+            max_packets: if given, a header with more packets is refused
+                before any packet is read
+            max_packet_length: if given, longer packets are refused
+                before they are read
 
         """
         self._magic_bytes = istream.read(8)
@@ -72,6 +78,12 @@ class StreamHeader(Header):
         self._packet_count = read_crypt4gh_stream_le_uint32(
             istream, "packet count"
         )
+        if max_packets is not None and self._packet_count > max_packets:
+            raise Crypt4GHHeaderException(
+                f"Too many header packets {self._packet_count} "
+                f"(at most {max_packets})"
+            )
+        self._max_packet_length = max_packet_length
         if isinstance(reader_key_or_collection, KeyCollection):
             self._reader_keys = reader_key_or_collection
         else:
@@ -116,7 +128,9 @@ class StreamHeader(Header):
         _edit_list_reader_keys = []
         _edit_list = None
         for idx in range(self._packet_count):
-            packet = StreamHeaderPacket(self._reader_keys, self._istream)
+            packet = StreamHeaderPacket(
+                self._reader_keys, self._istream, self._max_packet_length
+            )
             if packet.is_data_encryption_parameters:
                 self._deks.add_dek(
                     DEK(packet.data_encryption_key, packet.reader_key)

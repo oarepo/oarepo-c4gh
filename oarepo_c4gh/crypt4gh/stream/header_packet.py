@@ -14,12 +14,18 @@ from nacl.bindings import crypto_aead_chacha20poly1305_ietf_decrypt
 from nacl.exceptions import CryptoError
 from ...exceptions import Crypt4GHHeaderPacketException
 
+# length (4) + encryption method (4) + writer key (32) + nonce (12) + MAC (16)
+MIN_PACKET_LENGTH = 68
+
 
 class StreamHeaderPacket(HeaderPacket):
     """Loads the header packet from stream."""
 
     def __init__(
-        self, reader_keys: KeyCollection, istream: io.RawIOBase
+        self,
+        reader_keys: KeyCollection,
+        istream: io.RawIOBase,
+        max_length: int = None,
     ) -> None:
         """Tries parsing a single packet from given input stream and
         stores it for future processing. If it is possible to decrypt
@@ -29,6 +35,8 @@ class StreamHeaderPacket(HeaderPacket):
         Parameters:
             reader_keys: the key collection used for decryption attempts
             istream: the container input stream
+            max_length: if given, longer packets are refused before
+                they are read
 
         Raises:
             Crypt4GHHeaderPacketException: if any problem in parsing the packet occurs.
@@ -37,6 +45,16 @@ class StreamHeaderPacket(HeaderPacket):
         _packet_length = read_crypt4gh_stream_le_uint32(
             istream, "packet length"
         )
+        if _packet_length < MIN_PACKET_LENGTH:
+            raise Crypt4GHHeaderPacketException(
+                f"Header packet: length {_packet_length} is shorter "
+                f"than {MIN_PACKET_LENGTH}"
+            )
+        if max_length is not None and _packet_length > max_length:
+            raise Crypt4GHHeaderPacketException(
+                f"Header packet: length {_packet_length} is longer "
+                f"than {max_length}"
+            )
         _packet_data = _packet_length.to_bytes(4, "little") + istream.read(
             _packet_length - 4
         )

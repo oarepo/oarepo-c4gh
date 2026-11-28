@@ -27,6 +27,8 @@ class Stream4GH(Proto4GH):
         reader_key: Union[Key, KeyCollection],
         decrypt: bool = True,
         analyze: bool = False,
+        max_packets: int = None,
+        max_packet_length: int = None,
     ) -> None:
         """Initializes the instance by storing the reader_key and the
         input stream. Verifies whether the reader key can perform
@@ -36,11 +38,19 @@ class Stream4GH(Proto4GH):
             istream: the container input stream
             reader_key: the key (or collection) used for reading the container
             decrypt: if True, attempt to decrypt the data blocks
+            max_packets: if given, a header with more packets is refused
+            max_packet_length: if given, a longer header packet is refused
 
         """
         self._istream = istream
         self._analyzer = Analyzer() if analyze else None
-        self._header = StreamHeader(reader_key, istream, self._analyzer)
+        self._header = StreamHeader(
+            reader_key,
+            istream,
+            self._analyzer,
+            max_packets=max_packets,
+            max_packet_length=max_packet_length,
+        )
         self._consumed = False
         self._decrypt = decrypt
 

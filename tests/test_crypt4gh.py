@@ -319,6 +319,41 @@ class TestCrypt4GH(unittest.TestCase):
             io.BytesIO(hello_world_encrypted), keyc, analyze=True
         )
 
+    def test_packet_shorter_than_minimum(self):
+        """A length below 68 is refused before anything else is read
+        (a length below 4 used to read the rest of the stream)."""
+        akey = C4GHKey.from_bytes(alice_sec_bstr, lambda: alice_sec_password)
+        data = hello_world_encrypted[:16] + (0).to_bytes(4, "little")
+        istream = io.BytesIO(data + b"rest of the stream")
+        crypt4gh = Crypt4GH(istream, akey)
+        with self.assertRaisesRegex(Crypt4GHHeaderPacketException, "shorter"):
+            crypt4gh.header.packets
+        assert istream.tell() == len(data), "Read past the packet length"
+
+    def test_max_packets(self):
+        """Too many packets are refused before any packet is read."""
+        akey = C4GHKey.from_bytes(alice_sec_bstr, lambda: alice_sec_password)
+        istream = io.BytesIO(hello_world_encrypted)
+        with self.assertRaisesRegex(Crypt4GHHeaderException, "at most 0"):
+            Crypt4GH(istream, akey, max_packets=0)
+        assert istream.tell() == 16, "Read past the packet count"
+        crypt4gh = Crypt4GH(io.BytesIO(hello_world_encrypted), akey, max_packets=1)
+        assert len(crypt4gh.header.packets) == 1
+
+    def test_max_packet_length(self):
+        """A longer packet is refused before it is read."""
+        akey = C4GHKey.from_bytes(alice_sec_bstr, lambda: alice_sec_password)
+        length = int.from_bytes(hello_world_encrypted[16:20], "little")
+        istream = io.BytesIO(hello_world_encrypted)
+        crypt4gh = Crypt4GH(istream, akey, max_packet_length=length - 1)
+        with self.assertRaisesRegex(Crypt4GHHeaderPacketException, "longer"):
+            crypt4gh.header.packets
+        assert istream.tell() == 20, "Read past the packet length"
+        crypt4gh = Crypt4GH(
+            io.BytesIO(hello_world_encrypted), akey, max_packet_length=length
+        )
+        assert crypt4gh.header.packets[0].length == length
+
 
 class TestExternalKey(unittest.TestCase):
     def test_external_software(self):
