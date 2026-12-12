@@ -47,6 +47,10 @@ class PIVYubiKey(ExternalKey):
         self._device_id = device_id
         self._slot = slot
 
+    @classmethod
+    def _list_all_devices(self):
+        return list_all_devices()
+
     @contextmanager
     def _piv_session(self) -> Iterator[PivSession]:
         """Opens a smart card connection to the configured YubiKey and
@@ -54,7 +58,7 @@ class PIVYubiKey(ExternalKey):
         `with` block.
 
         """
-        devices = list_all_devices()
+        devices = PIVYubiKey._list_all_devices()
         if self._device_id >= len(devices):
             raise Crypt4GHKeyException(
                 f"No YubiKey found at index {self._device_id}."
@@ -77,6 +81,7 @@ class PIVYubiKey(ExternalKey):
         """
         peer_public_key = x25519.X25519PublicKey.from_public_bytes(public_point)
         with self._piv_session() as piv:
+            print(piv)
             piv.verify_pin(self._pin)
             return piv.calculate_secret(self._slot, peer_public_key)
 
