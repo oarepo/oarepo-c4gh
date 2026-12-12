@@ -4,9 +4,8 @@ from unittest.mock import patch
 from ykman.device import list_all_devices
 import contextlib
 import io
-from oarepo_c4gh.exceptions import (
-    Crypt4GHKeyException
-)
+from oarepo_c4gh.exceptions import Crypt4GHKeyException
+
 
 class MockPIVConn:
 
@@ -23,8 +22,9 @@ class MockPIVConn:
         return self
 
     def send_and_receive(self, apdu):
-        # print(f"apdu >> {apdu}")
+        print(f"apdu >> {apdu}")
         self._step = self._step + 1
+        print(self._step)
         if self._step == 1:
             return apdu, 0x9000
         elif self._step == 2:
@@ -36,7 +36,7 @@ class MockPIVConn:
                 b"\x01\x01\x08",  # TAG_METADATA_ALGO AES128
                 0x9000,
             )
-        else:
+        elif self._step == 4:
             if self._script == 0:
                 return (
                     b"\x02\x02\x01\x01"  # TAG_METADATA_POLICY [0] = PIN, [1] = touch
@@ -48,7 +48,7 @@ class MockPIVConn:
                     b"\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00",
                     0x9000,
                 )
-            else: # 1
+            else:  # 1
                 return (
                     b"\x02\x02\x01\x01"  # TAG_METADATA_POLICY [0] = PIN, [1] = touch
                     b"\x05\x01\x01"  # TAG_METADATA_IS_DEFAULT
@@ -59,6 +59,8 @@ class MockPIVConn:
                     b"\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00",
                     0x9000,
                 )
+        else:
+            return b"\x7c\x03\x82\x01\x00", 0x9000
 
 
 class MockPIVYubiKey:
@@ -93,19 +95,24 @@ class TestYubiKeyPIV(unittest.TestCase):
             except:
                 pass
 
-
     def test_public_key_failure(self):
         with self.assertRaisesRegex(Crypt4GHKeyException, "not contain"):
             with patch.object(
-                    PIVYubiKey, "_list_all_devices", return_value=[[MockPIVYubiKey(2), 1]]
+                PIVYubiKey, "_list_all_devices", return_value=[[MockPIVYubiKey(1), 1]]
             ):
                 pivyk = PIVYubiKey("1234")
                 pk = pivyk.public_key
 
-    # def test_public_point(self):
-    #     with patch.object(PIVYubiKey, '_list_all_devices', return_value = [[MockPIVYubiKey(), 1]]):
-    #         pivyk = PIVYubiKey("1234")
-    #         pk = pivyk.compute_ecdh(b"\x09\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00")
+    def test_ecdh_point(self):
+        with patch.object(
+            PIVYubiKey, "_list_all_devices", return_value=[[MockPIVYubiKey(2), 1]]
+        ):
+            print("====")
+            pivyk = PIVYubiKey("1234")
+            pk = pivyk.compute_ecdh(
+                b"\x09\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00"
+            )
+            print("done")
 
 
 if __name__ == "__main__":

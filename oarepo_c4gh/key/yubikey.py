@@ -81,7 +81,6 @@ class PIVYubiKey(ExternalKey):
         """
         peer_public_key = x25519.X25519PublicKey.from_public_bytes(public_point)
         with self._piv_session() as piv:
-            print(piv)
             piv.verify_pin(self._pin)
             return piv.calculate_secret(self._slot, peer_public_key)
 
