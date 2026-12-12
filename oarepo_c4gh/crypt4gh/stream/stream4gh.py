@@ -11,6 +11,7 @@ from ..analyzer import Analyzer
 from typing import Generator, Union
 from ..common.proto4gh import Proto4GH
 from .header_packet import DEFAULT_MAX_PACKET_LENGTH
+from .header import DEFAULT_MAX_PACKETS
 
 class Stream4GH(Proto4GH):
     """An instance of this class represents a Crypt4GH container and
@@ -27,7 +28,7 @@ class Stream4GH(Proto4GH):
         reader_key: Union[Key, KeyCollection],
         decrypt: bool = True,
         analyze: bool = False,
-        max_packets: int = None,
+        max_packets: int = DEFAULT_MAX_PACKETS,
         max_packet_length: int = DEFAULT_MAX_PACKET_LENGTH,
     ) -> None:
         """Initializes the instance by storing the reader_key and the

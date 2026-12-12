@@ -18,6 +18,9 @@ from .header_packet import DEFAULT_MAX_PACKET_LENGTH
 
 CRYPT4GH_MAGIC = b"crypt4gh"
 
+# Chosen by a fair dice roll
+DEFAULT_MAX_PACKETS = 1024
+
 
 def check_crypt4gh_magic(magic_bytes: bytes) -> None:
     """Checks given bytes whether they match the required Crypt4GH
@@ -52,7 +55,7 @@ class StreamHeader(Header):
         reader_key_or_collection: Union[Key, KeyCollection],
         istream: io.RawIOBase,
         analyzer: Analyzer = None,
-        max_packets: int = None,
+        max_packets: int = DEFAULT_MAX_PACKETS,
         max_packet_length: int = DEFAULT_MAX_PACKET_LENGTH,
     ) -> None:
         """Checks the Crypt4GH container signature, version and header
