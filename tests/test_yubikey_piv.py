@@ -2,7 +2,11 @@ import unittest
 from oarepo_c4gh.key.yubikey import PIVYubiKey
 from unittest.mock import patch
 from ykman.device import list_all_devices
-
+import contextlib
+import io
+from oarepo_c4gh.exceptions import (
+    Crypt4GHKeyException
+)
 
 class MockPIVConn:
 
@@ -33,25 +37,37 @@ class MockPIVConn:
                 0x9000,
             )
         else:
-            return (
-                b"\x02\x02\x01\x01"  # TAG_METADATA_POLICY [0] = PIN, [1] = touch
-                b"\x05\x01\x01"  # TAG_METADATA_IS_DEFAULT
-                b"\x01\x01\xe1"  # TAG_METADATA_ALGO Ed25519
-                b"\x03\x01\x01"  # TAG_METADATA_ORIGIN ORIGIN_GENERATED
-                b"\x04\x22\x86\x20"  # TAG_METADATA_PUBLIC_KEY, 0x22 total length, 0x20 wrapped length of 0x86
-                b"\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00"
-                b"\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00",
-                0x9000,
-            )
+            if self._script == 0:
+                return (
+                    b"\x02\x02\x01\x01"  # TAG_METADATA_POLICY [0] = PIN, [1] = touch
+                    b"\x05\x01\x01"  # TAG_METADATA_IS_DEFAULT
+                    b"\x01\x01\xe1"  # TAG_METADATA_ALGO X25519
+                    b"\x03\x01\x01"  # TAG_METADATA_ORIGIN ORIGIN_GENERATED
+                    b"\x04\x22\x86\x20"  # TAG_METADATA_PUBLIC_KEY, 0x22 total length, 0x20 wrapped length of 0x86
+                    b"\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00"
+                    b"\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00",
+                    0x9000,
+                )
+            else: # 1
+                return (
+                    b"\x02\x02\x01\x01"  # TAG_METADATA_POLICY [0] = PIN, [1] = touch
+                    b"\x05\x01\x01"  # TAG_METADATA_IS_DEFAULT
+                    b"\x01\x01\xe0"  # TAG_METADATA_ALGO Ed25519
+                    b"\x03\x01\x01"  # TAG_METADATA_ORIGIN ORIGIN_GENERATED
+                    b"\x04\x22\x86\x20"  # TAG_METADATA_PUBLIC_KEY, 0x22 total length, 0x20 wrapped length of 0x86
+                    b"\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00"
+                    b"\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00",
+                    0x9000,
+                )
 
 
 class MockPIVYubiKey:
 
     def __init__(self, script=0):
         # 0 - for public_key
-        # 1 - for ECDH
+        # 1 - public key failure
+        # 2 - for ECDH
         self._script = script
-        pass
 
     def open_connection(self, arg):
         return MockPIVConn(self._script)
@@ -68,6 +84,23 @@ class TestYubiKeyPIV(unittest.TestCase):
         ):
             pivyk = PIVYubiKey("1234")
             pk = pivyk.public_key
+
+    def test_real_list_all_devices(self):
+        with contextlib.redirect_stderr(io.StringIO()):
+            try:
+                pivyk = PIVYubiKey("1234")
+                pk = pivyk.public_key
+            except:
+                pass
+
+
+    def test_public_key_failure(self):
+        with self.assertRaisesRegex(Crypt4GHKeyException, "not contain"):
+            with patch.object(
+                    PIVYubiKey, "_list_all_devices", return_value=[[MockPIVYubiKey(2), 1]]
+            ):
+                pivyk = PIVYubiKey("1234")
+                pk = pivyk.public_key
 
     # def test_public_point(self):
     #     with patch.object(PIVYubiKey, '_list_all_devices', return_value = [[MockPIVYubiKey(), 1]]):
