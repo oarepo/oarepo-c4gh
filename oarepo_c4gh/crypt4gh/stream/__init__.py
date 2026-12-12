@@ -1,6 +1,4 @@
-"""A convenience module providing all stream classes in one bundle.
-
-"""
+"""A convenience module providing all stream classes in one bundle."""
 
 from .header_packet import StreamHeaderPacket
 from .header import StreamHeader

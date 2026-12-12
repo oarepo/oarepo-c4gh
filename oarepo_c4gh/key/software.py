@@ -94,8 +94,7 @@ class SoftwareKey(Key):
         """
         if self._private_key is None:
             raise Crypt4GHKeyException(
-                "Only keys with private part can be used"
-                " for computing shared key"
+                "Only keys with private part can be used" " for computing shared key"
             )
         _, shared_key = crypto_kx_server_session_keys(
             self._public_key, self._private_key, reader_public_key
@@ -124,8 +123,7 @@ class SoftwareKey(Key):
         """
         if self._private_key is None:
             raise Crypt4GHKeyException(
-                "Only keys with private part can be used"
-                " for computing shared key"
+                "Only keys with private part can be used" " for computing shared key"
             )
         shared_key, _ = crypto_kx_client_session_keys(
             self._public_key, self._private_key, writer_public_key

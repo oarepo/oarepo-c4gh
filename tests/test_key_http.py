@@ -46,9 +46,7 @@ class TestHTTPKey(unittest.TestCase):
 
     def test_invalid_public_point_size(self):
         hkey = HTTPKey("http://127.0.0.1:8080")
-        self.assertRaises(
-            Crypt4GHKeyException, lambda: hkey.compute_ecdh(b"1234")
-        )
+        self.assertRaises(Crypt4GHKeyException, lambda: hkey.compute_ecdh(b"1234"))
 
     def test_compute_public_key(self):
         akey_sk = ExternalSoftwareKey(
@@ -73,9 +71,7 @@ class TestHTTPKey(unittest.TestCase):
         server_thread.daemon = True
         server_thread.start()
         hkey = HTTPKey("http://127.0.0.1:8082")
-        assert (
-            hkey.public_key == akey_pk.public_key
-        ), "cannot compute public key"
+        assert hkey.public_key == akey_pk.public_key, "cannot compute public key"
         httpd.shutdown()
 
     def test_invalid_response_size(self):

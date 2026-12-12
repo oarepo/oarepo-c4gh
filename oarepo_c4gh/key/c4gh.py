@@ -1,6 +1,4 @@
-"""Class for loading the Crypt4GH reference key format.
-
-"""
+"""Class for loading the Crypt4GH reference key format."""
 
 from .software import SoftwareKey
 from io import RawIOBase, BytesIO
@@ -59,15 +57,11 @@ def decode_b64_envelope(istream: RawIOBase) -> (bytes, bytes):
     assert lines[0].startswith(
         b"-----BEGIN "
     ), f"Must start with BEGIN line {lines[0]}."
-    assert lines[-1].startswith(
-        b"-----END "
-    ), f"Must end with END line {lines[-1]}."
+    assert lines[-1].startswith(b"-----END "), f"Must end with END line {lines[-1]}."
     data = b64decode(b"".join(lines[1:-1]))
     begin_label = lines[0][11:-1].strip(b"-")
     end_label = lines[-1][9:-1].strip(b"-")
-    assert (
-        begin_label == end_label
-    ), f"BEGIN {begin_label} not END {end_label}!"
+    assert begin_label == end_label, f"BEGIN {begin_label} not END {end_label}!"
     return begin_label, data
 
 
@@ -147,9 +141,7 @@ def parse_c4gh_kdf_options(istreamb: RawIOBase) -> (bytes, int, bytes):
         raise Crypt4GHKeyException(f"Unsupported KDF {kdf_name}")
 
 
-def derive_c4gh_key(
-    algo: bytes, passphrase: bytes, salt: bytes, rounds: int
-) -> bytes:
+def derive_c4gh_key(algo: bytes, passphrase: bytes, salt: bytes, rounds: int) -> bytes:
     """Derives the symmetric key for decrypting the private key.
 
     Parameters:
@@ -266,16 +258,10 @@ class C4GHKey(SoftwareKey):
                 secret_data = decode_c4gh_bytes(istreamb)
                 return C4GHKey(secret_data, False)
             if cipher_name != b"chacha20_poly1305":
-                raise Crypt4GHKeyException(
-                    f"Unsupported cipher: {cipher_name}"
-                )
-            assert callable(
-                callback
-            ), "Invalid passphrase callback (non-callable)"
+                raise Crypt4GHKeyException(f"Unsupported cipher: {cipher_name}")
+            assert callable(callback), "Invalid passphrase callback (non-callable)"
             passphrase = callback().encode()
-            symmetric_key = derive_c4gh_key(
-                kdf_name, passphrase, kdf_salt, kdf_rounds
-            )
+            symmetric_key = derive_c4gh_key(kdf_name, passphrase, kdf_salt, kdf_rounds)
             nonce_and_encrypted_data = decode_c4gh_bytes(istreamb)
             nonce = nonce_and_encrypted_data[:12]
             encrypted_data = nonce_and_encrypted_data[12:]

@@ -1,13 +1,9 @@
-"""Miscellaneous helper functions for Crypt4GH stream processing.
-
-"""
+"""Miscellaneous helper functions for Crypt4GH stream processing."""
 
 import io
 
 
-def read_crypt4gh_stream_le_uint32(
-    istream: io.RawIOBase, name: str = "number"
-) -> int:
+def read_crypt4gh_stream_le_uint32(istream: io.RawIOBase, name: str = "number") -> int:
     """Reads little-endian integer from given stream handling read
     errors with customizable error message.
 
@@ -61,9 +57,7 @@ def read_crypt4gh_bytes_le_uint64(
     return parse_crypt4gh_bytes_le_uint(number_bytes, name, 8)
 
 
-def parse_crypt4gh_bytes_le_uint(
-    number_bytes: bytes, name: str, size: int
-) -> int:
+def parse_crypt4gh_bytes_le_uint(number_bytes: bytes, name: str, size: int) -> int:
     """Parses size-byte little-endian binary number from given bytes
     handling insufficient data errors with customizable error message.
 

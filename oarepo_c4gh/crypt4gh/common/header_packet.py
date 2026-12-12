@@ -1,6 +1,4 @@
-"""Header packet data structure.
-
-"""
+"""Header packet data structure."""
 
 from ...exceptions import Crypt4GHHeaderPacketException
 

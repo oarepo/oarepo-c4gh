@@ -1,6 +1,4 @@
-"""A module containing the Crypt4GH stream loading class.
-
-"""
+"""A module containing the Crypt4GH stream loading class."""
 
 from ...key import Key, KeyCollection
 import io
@@ -12,6 +10,7 @@ from typing import Generator, Union
 from ..common.proto4gh import Proto4GH
 from .header_packet import DEFAULT_MAX_PACKET_LENGTH
 from .header import DEFAULT_MAX_PACKETS
+
 
 class Stream4GH(Proto4GH):
     """An instance of this class represents a Crypt4GH container and
@@ -79,9 +78,7 @@ class Stream4GH(Proto4GH):
         offset = 0
         while True:
             if self._decrypt:
-                enc, clear, idx = self._header.deks.decrypt_packet(
-                    self._istream
-                )
+                enc, clear, idx = self._header.deks.decrypt_packet(self._istream)
             else:
                 enc = self._istream.read(12 + 65536 + 16)
                 if len(enc) == 0:

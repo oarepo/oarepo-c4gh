@@ -31,9 +31,7 @@ class ExternalSoftwareKey(ExternalKey):
 
         """
         if not softkey.can_compute_symmetric_keys:
-            raise Crypt4GHKeyException(
-                "ExternalSoftwareKey needs a private key"
-            )
+            raise Crypt4GHKeyException("ExternalSoftwareKey needs a private key")
         self._private_key = softkey._private_key
         self._public_key = softkey._public_key
 

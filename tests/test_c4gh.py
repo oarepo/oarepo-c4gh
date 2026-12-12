@@ -46,9 +46,7 @@ class TestC4GHKeyImplementation(unittest.TestCase):
         assert akey.can_compute_symmetric_keys, "No private key"
 
     def test_secret_loader_dos(self):
-        akey = C4GHKey.from_bytes(
-            alice_sec_bstr_dos, lambda: alice_sec_password
-        )
+        akey = C4GHKey.from_bytes(alice_sec_bstr_dos, lambda: alice_sec_password)
         assert akey.can_compute_symmetric_keys, "No private key"
 
     def test_missing_password_callback(self):
@@ -73,9 +71,7 @@ class TestC4GHKeyImplementation(unittest.TestCase):
         )
 
     def test_kdf_parser(self):
-        name, rounds, salt = parse_c4gh_kdf_options(
-            io.BytesIO(b"\x00\x04none")
-        )
+        name, rounds, salt = parse_c4gh_kdf_options(io.BytesIO(b"\x00\x04none"))
         assert name == b"none", "Invalid KDF"
         assert rounds is None, "Rounds for no KDF"
         assert salt is None, "Salt for no KDF"
@@ -118,18 +114,12 @@ class TestC4GHKeyImplementation(unittest.TestCase):
         )
 
     def test_scrypt_kdf(self):
-        ssec = C4GHKey.from_bytes(
-            saruman_sec_scrypt_bstr, lambda: saruman_sec_password
-        )
+        ssec = C4GHKey.from_bytes(saruman_sec_scrypt_bstr, lambda: saruman_sec_password)
         spub = C4GHKey.from_bytes(saruman_pub_bstr)
-        assert bytes(ssec) == bytes(
-            spub
-        ), "Problem reading secret key using SCrypt KDF"
+        assert bytes(ssec) == bytes(spub), "Problem reading secret key using SCrypt KDF"
 
     def test_pbkdf2_kdf(self):
-        ssec = C4GHKey.from_bytes(
-            shark_sec_pbkdf2_bstr, lambda: shark_sec_password
-        )
+        ssec = C4GHKey.from_bytes(shark_sec_pbkdf2_bstr, lambda: shark_sec_password)
         spub = C4GHKey.from_bytes(shark_pub_bstr)
         assert bytes(ssec) == bytes(
             spub

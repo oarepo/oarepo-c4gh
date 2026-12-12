@@ -73,9 +73,7 @@ class TestCrypt4GHFilter(unittest.TestCase):
         ostream = io.BytesIO()
         writer = Crypt4GHWriter(filter4gh, ostream)
         writer.write()
-        assert (
-            ostream.getvalue() == hello_world_encrypted
-        ), "Identity filter failure."
+        assert ostream.getvalue() == hello_world_encrypted, "Identity filter failure."
 
     def test_roundtrip(self):
         akey = C4GHKey.from_bytes(alice_sec_bstr, lambda: alice_sec_password)
@@ -90,9 +88,7 @@ class TestCrypt4GHFilter(unittest.TestCase):
         packets = header.packets
         assert len(packets) == 2, "Exactly two header packets expected"
         assert len(header.reader_keys_used) == 1, "One reader key expected"
-        assert (
-            header.reader_keys_used[0] == bkey.public_key
-        ), "Bob's key expected"
+        assert header.reader_keys_used[0] == bkey.public_key, "Bob's key expected"
         assert len(filter4gh.header.edit_list) == 0, "Edit list expected"
         onlyread = OnlyReadableFilter(crypt4ghb)
         ostream2 = io.BytesIO()

@@ -1,6 +1,4 @@
-"""Protocol for container implementation.
-
-"""
+"""Protocol for container implementation."""
 
 from typing import Protocol, abstractmethod
 from .header import Header

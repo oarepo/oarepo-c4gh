@@ -29,10 +29,8 @@ class TestKeyImplementation(unittest.TestCase):
                 Key.compute_write_key
             ), "Improper compute_write_key attribute!"
         except AttributeError:
-            self.fail(
-                "The Key class does not contain the \
-            compute_shared_key abstract method!"
-            )
+            self.fail("The Key class does not contain the \
+            compute_shared_key abstract method!")
 
     def test_abstract_implementation(self):
         from oarepo_c4gh import Key
@@ -79,9 +77,7 @@ class TestExternalKey(unittest.TestCase):
 
     def test_external_software_private_required(self):
         akey0 = C4GHKey.from_bytes(alice_pub_bstr)
-        self.assertRaises(
-            Crypt4GHKeyException, lambda: ExternalSoftwareKey(akey0)
-        )
+        self.assertRaises(Crypt4GHKeyException, lambda: ExternalSoftwareKey(akey0))
 
     def test_external_software_computing(self):
         akey0 = C4GHKey.from_bytes(alice_sec_bstr, lambda: alice_sec_password)

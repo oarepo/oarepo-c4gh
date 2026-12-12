@@ -79,7 +79,7 @@ class TestSimpleLinear(unittest.TestCase):
         akey = C4GHKey.from_bytes(alice_sec_bstr, lambda: alice_sec_password)
         crypt4gh = Crypt4GH(io.BytesIO(hello_alice_range), akey)
         crypt4gh.header.edit_list
-        crypt4gh.header._edit_list = [1,2,5,6]
+        crypt4gh.header._edit_list = [1, 2, 5, 6]
         f = crypt4gh.open()
         assert f.readline() == "elrld!\n", "incorrect edit list interpretation"
 

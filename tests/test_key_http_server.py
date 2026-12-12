@@ -33,14 +33,10 @@ def do_test_hpks_path_request(keys0, prefix, suffix, path, predicate, errstr):
 class TestHTTPPathKeyServer(unittest.TestCase):
 
     def test_split_and_clean_empty(self):
-        assert (
-            split_and_clean("") == []
-        ), "empty string must lead to an empty list"
+        assert split_and_clean("") == [], "empty string must lead to an empty list"
 
     def test_split_and_clean_lone(self):
-        assert split_and_clean("x") == [
-            "x"
-        ], "single component, single element list"
+        assert split_and_clean("x") == ["x"], "single component, single element list"
 
     def test_split_and_clean_trailing(self):
         assert split_and_clean("x/") == [
@@ -69,9 +65,7 @@ class TestHTTPPathKeyServer(unittest.TestCase):
         akey0 = C4GHKey.from_bytes(alice_sec_bstr, lambda: alice_sec_password)
         akey = ExternalSoftwareKey(akey0)
         hpks = HTTPPathKeyServer({"my-key": akey})
-        assert (
-            hpks._mapping["my-key"] == akey
-        ), "external keys must be kept intact"
+        assert hpks._mapping["my-key"] == akey, "external keys must be kept intact"
 
     def test_invalid_url_path(self):
         do_test_hpks_path_request(

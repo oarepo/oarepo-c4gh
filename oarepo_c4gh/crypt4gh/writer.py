@@ -1,6 +1,4 @@
-"""Wrapper around container that performs stream serialization.
-
-"""
+"""Wrapper around container that performs stream serialization."""
 
 from .common.proto4gh import Proto4GH
 import io
@@ -20,12 +18,8 @@ class Crypt4GHWriter:
     def write(self) -> None:
         """Performs the write operation."""
         self._stream.write(self._container.header.magic_bytes)
-        self._stream.write(
-            self._container.header.version.to_bytes(4, "little")
-        )
-        self._stream.write(
-            len(self._container.header.packets).to_bytes(4, "little")
-        )
+        self._stream.write(self._container.header.version.to_bytes(4, "little"))
+        self._stream.write(len(self._container.header.packets).to_bytes(4, "little"))
         for packet in self._container.header.packets:
             self._stream.write(packet.packet_data)
         for block in self._container.data_blocks:

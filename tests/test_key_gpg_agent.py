@@ -50,9 +50,7 @@ class TestGPGAgentKey(unittest.TestCase):
         w.close()
 
     def test_assuan_binary_sexps(self):
-        assert (
-            parse_binary_sexp(b"") is None
-        ), "Error reading empty S-Expression"
+        assert parse_binary_sexp(b"") is None, "Error reading empty S-Expression"
         assert (
             parse_binary_sexp(b"asdf") is None
         ), "Error handling malformed S-Expression"

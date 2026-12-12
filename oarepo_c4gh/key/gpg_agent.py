@@ -109,9 +109,7 @@ class GPGAgentKey(ExternalKey):
             msg = rest
             if line[:4] == b"ERR ":
                 client.close()
-                raise Crypt4GHKeyException(
-                    "Assuan error: " + line.decode("ascii")
-                )
+                raise Crypt4GHKeyException("Assuan error: " + line.decode("ascii"))
             if line[:2] == b"D ":
                 data = line[2:]
                 struct = parse_binary_sexp(line[2:])
@@ -170,9 +168,7 @@ class GPGAgentKey(ExternalKey):
                     or (key_struct[1][0] != b"ecc")
                 ):
                     continue
-                curve_struct = next(
-                    v for v in key_struct[1][1:] if v[0] == b"curve"
-                )
+                curve_struct = next(v for v in key_struct[1][1:] if v[0] == b"curve")
                 q_struct = next(v for v in key_struct[1][1:] if v[0] == b"q")
                 if (
                     (curve_struct is None)
@@ -182,9 +178,7 @@ class GPGAgentKey(ExternalKey):
                     or (len(q_struct) < 2)
                 ):
                     continue
-                if (self._req_keygrip is not None) and (
-                    self._req_keygrip != keygrip
-                ):
+                if (self._req_keygrip is not None) and (self._req_keygrip != keygrip):
                     continue
                 self._public_key = q_struct[1][1:]
                 self._keygrip = keygrip
@@ -209,9 +203,7 @@ class GPGAgentKey(ExternalKey):
             client.connect(self._socket_path)
             return client
         except:
-            raise Crypt4GHKeyException(
-                "Cannot establish connection to gpg-agent."
-            )
+            raise Crypt4GHKeyException("Cannot establish connection to gpg-agent.")
 
 
 def line_from_dgram(dgram: bytes) -> (bytes, bytes):
@@ -324,9 +316,7 @@ def parse_binary_sexp(data: bytes) -> list:
             if len(len_str) == 0:
                 break
             token_len = int(len_str)
-            stack[len(stack) - 1].append(
-                data[sep_idx + 1 : sep_idx + 1 + token_len]
-            )
+            stack[len(stack) - 1].append(data[sep_idx + 1 : sep_idx + 1 + token_len])
             idx = sep_idx + token_len + 1
     if len(root) == 0:
         return None

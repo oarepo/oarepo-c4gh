@@ -84,9 +84,7 @@ class HTTPPathKeyServer:
         self._mapping = remapping
 
         # request should look like <prefix>/<key_id>/<suffix>/<public_point>
-        self._required_request_length = (
-            len(self._prefix) + 1 + len(self._suffix) + 1
-        )
+        self._required_request_length = len(self._prefix) + 1 + len(self._suffix) + 1
 
     def handle_path_request(
         self, request_path: str, start_response: StartResponse
@@ -141,9 +139,7 @@ class HTTPPathKeyServer:
 
         key = self._mapping[key_id_str]
         result = key.compute_ecdh(public_point_bytes)
-        start_response(
-            "200 OK", [("Content-Type", "application/octet-stream")]
-        )
+        start_response("200 OK", [("Content-Type", "application/octet-stream")])
         return [result]
 
     def handle_uwsgi_request(

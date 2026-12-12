@@ -1,6 +1,4 @@
-"""Implementation of single Crypt4GH header packet stream parser.
-
-"""
+"""Implementation of single Crypt4GH header packet stream parser."""
 
 from ..common.header_packet import HeaderPacket
 from ...key import KeyCollection
@@ -14,15 +12,16 @@ from nacl.bindings import crypto_aead_chacha20poly1305_ietf_decrypt
 from nacl.exceptions import CryptoError
 from ...exceptions import Crypt4GHHeaderPacketException
 
-import sys
-
 # length (4) + encryption method (4) + writer key (32) + nonce (12) + MAC (16)
 MIN_PACKET_LENGTH = 68
 
 # Derive maximum reasonable packet length from what is to be expected
-ENCRYPTION_METHOD_PACKET_LENGTH : int = MIN_PACKET_LENGTH + 40
-COMMON_EDIT_LIST_PACKET_LENGTH : int = MIN_PACKET_LENGTH + 24
-DEFAULT_MAX_PACKET_LENGTH : int = max(ENCRYPTION_METHOD_PACKET_LENGTH, COMMON_EDIT_LIST_PACKET_LENGTH)
+ENCRYPTION_METHOD_PACKET_LENGTH: int = MIN_PACKET_LENGTH + 40
+COMMON_EDIT_LIST_PACKET_LENGTH: int = MIN_PACKET_LENGTH + 24
+DEFAULT_MAX_PACKET_LENGTH: int = max(
+    ENCRYPTION_METHOD_PACKET_LENGTH, COMMON_EDIT_LIST_PACKET_LENGTH
+)
+
 
 class StreamHeaderPacket(HeaderPacket):
     """Loads the header packet from stream."""
@@ -48,9 +47,7 @@ class StreamHeaderPacket(HeaderPacket):
             Crypt4GHHeaderPacketException: if any problem in parsing the packet occurs.
 
         """
-        _packet_length = read_crypt4gh_stream_le_uint32(
-            istream, "packet length"
-        )
+        _packet_length = read_crypt4gh_stream_le_uint32(istream, "packet length")
         if _packet_length < MIN_PACKET_LENGTH:
             raise Crypt4GHHeaderPacketException(
                 f"Header packet: length {_packet_length} is shorter "
@@ -81,9 +78,7 @@ class StreamHeaderPacket(HeaderPacket):
         payload_length = _packet_length - 4 - 4 - 32 - 12 - 16
         payload = _packet_data[52:]
         for maybe_reader_key in reader_keys.keys:
-            symmetric_key = maybe_reader_key.compute_read_key(
-                writer_public_key
-            )
+            symmetric_key = maybe_reader_key.compute_read_key(writer_public_key)
             _content = None
             _reader_key = None
             try:
@@ -99,17 +94,14 @@ class StreamHeaderPacket(HeaderPacket):
         _data_encryption_key = None
         _lengths = None
         if _content is not None:
-            _packet_type = read_crypt4gh_bytes_le_uint32(
-                _content, 0, "packet type"
-            )
+            _packet_type = read_crypt4gh_bytes_le_uint32(_content, 0, "packet type")
             if _packet_type == 0:
                 _data_encryption_method = read_crypt4gh_bytes_le_uint32(
                     _content, 4, "encryption method"
                 )
                 if _data_encryption_method != 0:
                     raise Crypt4GHHeaderPacketException(
-                        f"Unknown data encryption method "
-                        f"{_data_encryption_method}."
+                        f"Unknown data encryption method " f"{_data_encryption_method}."
                     )
                 _data_encryption_key = _content[8:40]
             elif _packet_type == 1:

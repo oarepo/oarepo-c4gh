@@ -49,9 +49,7 @@ def _test_incorrect_magic_exception(akey):
     assert crypt4gh.header is not None
 
 
-_short_packet_bytes = (
-    b"crypt4gh\x01\x00\x00\x00\x01\x00\x00\x00\x10\x00\x00\x00"
-)
+_short_packet_bytes = b"crypt4gh\x01\x00\x00\x00\x01\x00\x00\x00\x10\x00\x00\x00"
 
 
 def _test_short_packet_exception(akey):
@@ -77,9 +75,7 @@ def _test_wrong_encryption_exception(akey):
 
 class TestCrypt4GH(unittest.TestCase):
     def test_init_bad_key(self):
-        self.assertRaises(
-            Crypt4GHHeaderException, _create_crypt4gh_with_bad_key
-        )
+        self.assertRaises(Crypt4GHHeaderException, _create_crypt4gh_with_bad_key)
 
     def test_init_bad_key_exception(self):
         try:
@@ -95,14 +91,10 @@ class TestCrypt4GH(unittest.TestCase):
 
     def test_encrypted_hello_header(self):
         akey = C4GHKey.from_bytes(alice_sec_bstr, lambda: alice_sec_password)
-        crypt4gh = Crypt4GH(
-            io.BytesIO(hello_world_encrypted), akey, analyze=True
-        )
+        crypt4gh = Crypt4GH(io.BytesIO(hello_world_encrypted), akey, analyze=True)
         header = crypt4gh.header
         packets = header.packets
-        assert (
-            len(packets) == 1
-        ), f"Invalid number of header packets - {len(packets)}"
+        assert len(packets) == 1, f"Invalid number of header packets - {len(packets)}"
         dek_packet = packets[0]
         assert dek_packet.is_readable, "Cannot decrypt header packet"
         assert dek_packet.is_data_encryption_parameters, "Invalid packet type"
@@ -114,35 +106,23 @@ class TestCrypt4GH(unittest.TestCase):
             not dek_packet.is_edit_list
         ), "Incorrect predicate result (both Edit List and Data Encryption Parameters)"
         assert not header.deks.empty, "No DEKs found"
-        assert (
-            dek_packet.reader_key is not None
-        ), "No reader key for DEK packet"
-        assert (
-            header.deks[0].key == akey.public_key
-        ), "DEK not unlocked by used key"
+        assert dek_packet.reader_key is not None, "No reader key for DEK packet"
+        assert header.deks[0].key == akey.public_key, "DEK not unlocked by used key"
         assert header.reader_keys_used == [
             akey.public_key
         ], "Alice's key not collected as successfull reader"
-        assert (
-            dek_packet.packet_type == 0
-        ), "DEK packet must have packet_type 0"
-        assert (
-            dek_packet.content is not None
-        ), "DEK packet must have readable content"
+        assert dek_packet.packet_type == 0, "DEK packet must have packet_type 0"
+        assert dek_packet.content is not None, "DEK packet must have readable content"
         assert dek_packet.length > 0, "Non-positive length of DEK packet"
 
     def test_encrypted_hello_blocks(self):
         akey = C4GHKey.from_bytes(alice_sec_bstr, lambda: alice_sec_password)
-        crypt4gh = Crypt4GH(
-            io.BytesIO(hello_world_encrypted), akey, analyze=True
-        )
+        crypt4gh = Crypt4GH(io.BytesIO(hello_world_encrypted), akey, analyze=True)
         _test_hello_world_data_blocks(crypt4gh.data_blocks)
 
     def test_encrypted_hello_blocks_as_clear(self):
         akey = C4GHKey.from_bytes(alice_sec_bstr, lambda: alice_sec_password)
-        crypt4gh = Crypt4GH(
-            io.BytesIO(hello_world_encrypted), akey, analyze=True
-        )
+        crypt4gh = Crypt4GH(io.BytesIO(hello_world_encrypted), akey, analyze=True)
         _test_hello_world_data_blocks(crypt4gh.clear_blocks)
 
     def test_encrypted_blocks_restart(self):
@@ -162,9 +142,7 @@ class TestCrypt4GH(unittest.TestCase):
         num_blocks = 0
         for block in crypt4gh.data_blocks:
             num_blocks = num_blocks + 1
-            assert (
-                len(block.ciphertext) == 41
-            ), "Incorrect ciphertext block length"
+            assert len(block.ciphertext) == 41, "Incorrect ciphertext block length"
         assert num_blocks == 1, "Did not read block without decrypting"
 
     def test_deks_availability(self):
@@ -225,9 +203,7 @@ class TestCrypt4GH(unittest.TestCase):
 
     def test_wrong_private_key(self):
         akey = C4GHKey.from_bytes(alice_sec_bstr, lambda: alice_sec_password)
-        crypt4gh = Crypt4GH(
-            io.BytesIO(hello_world_bob_encrypted), akey, analyze=True
-        )
+        crypt4gh = Crypt4GH(io.BytesIO(hello_world_bob_encrypted), akey, analyze=True)
         assert crypt4gh.header.deks.empty, "Some DEKs from nowhere"
         self.assertRaises(
             Crypt4GHHeaderPacketException,
@@ -293,9 +269,7 @@ class TestCrypt4GH(unittest.TestCase):
 
     def test_analyzer_result(self):
         akey = C4GHKey.from_bytes(alice_sec_bstr, lambda: alice_sec_password)
-        crypt4gh = Crypt4GH(
-            io.BytesIO(hello_world_encrypted), akey, analyze=True
-        )
+        crypt4gh = Crypt4GH(io.BytesIO(hello_world_encrypted), akey, analyze=True)
         for block in crypt4gh.data_blocks:
             pass
         rdict = crypt4gh.analyzer.to_dict()
@@ -315,9 +289,7 @@ class TestCrypt4GH(unittest.TestCase):
     def test_passing_collection(self):
         akey = C4GHKey.from_bytes(alice_sec_bstr, lambda: alice_sec_password)
         keyc = KeyCollection(akey)
-        crypt4gh = Crypt4GH(
-            io.BytesIO(hello_world_encrypted), keyc, analyze=True
-        )
+        crypt4gh = Crypt4GH(io.BytesIO(hello_world_encrypted), keyc, analyze=True)
 
     def test_packet_shorter_than_minimum(self):
         """A length below 68 is refused before anything else is read
@@ -354,20 +326,24 @@ class TestCrypt4GH(unittest.TestCase):
         )
         assert crypt4gh.header.packets[0].length == length
 
+    def test_packet_short_read(self):
+        """Not enough bytes are available for given packet length."""
+        akey = C4GHKey.from_bytes(alice_sec_bstr, lambda: alice_sec_password)
+        short_hello = hello_world_encrypted[0:31]
+        with self.assertRaisesRegex(Crypt4GHHeaderPacketException, "read only"):
+            crypt4gh = Crypt4GH(io.BytesIO(short_hello), akey)
+            dummy = crypt4gh.header.packets
+
 
 class TestExternalKey(unittest.TestCase):
     def test_external_software(self):
         # see above hello_header
         akey0 = C4GHKey.from_bytes(alice_sec_bstr, lambda: alice_sec_password)
         akey = ExternalSoftwareKey(akey0)
-        crypt4gh = Crypt4GH(
-            io.BytesIO(hello_world_encrypted), akey, analyze=True
-        )
+        crypt4gh = Crypt4GH(io.BytesIO(hello_world_encrypted), akey, analyze=True)
         header = crypt4gh.header
         packets = header.packets
-        assert (
-            len(packets) == 1
-        ), f"Invalid number of header packets - {len(packets)}"
+        assert len(packets) == 1, f"Invalid number of header packets - {len(packets)}"
         dek_packet = packets[0]
         assert dek_packet.is_readable, "Cannot decrypt header packet"
         assert dek_packet.is_data_encryption_parameters, "Invalid packet type"
@@ -379,21 +355,13 @@ class TestExternalKey(unittest.TestCase):
             not dek_packet.is_edit_list
         ), "Incorrect predicate result (both Edit List and Data Encryption Parameters)"
         assert not header.deks.empty, "No DEKs found"
-        assert (
-            dek_packet.reader_key is not None
-        ), "No reader key for DEK packet"
-        assert (
-            header.deks[0].key == akey.public_key
-        ), "DEK not unlocked by used key"
+        assert dek_packet.reader_key is not None, "No reader key for DEK packet"
+        assert header.deks[0].key == akey.public_key, "DEK not unlocked by used key"
         assert header.reader_keys_used == [
             akey.public_key
         ], "Alice's key not collected as successfull reader"
-        assert (
-            dek_packet.packet_type == 0
-        ), "DEK packet must have packet_type 0"
-        assert (
-            dek_packet.content is not None
-        ), "DEK packet must have readable content"
+        assert dek_packet.packet_type == 0, "DEK packet must have packet_type 0"
+        assert dek_packet.content is not None, "DEK packet must have readable content"
         assert dek_packet.length > 0, "Non-positive length of DEK packet"
 
 

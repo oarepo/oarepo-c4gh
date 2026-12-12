@@ -1,6 +1,4 @@
-"""The actual recipient adding implementation in a header filter.
-
-"""
+"""The actual recipient adding implementation in a header filter."""
 
 from .header import FilterHeader
 from nacl.bindings import crypto_aead_chacha20poly1305_ietf_encrypt

@@ -1,7 +1,6 @@
 import unittest
 from oarepo_c4gh import SoftwareKey, Crypt4GHKeyException
 
-
 # Taken from RFC 7748
 alice_priv_str = (
     b"\x77\x07\x6d\x0a\x73\x18\xa5\x7d"
@@ -64,9 +63,7 @@ class TestSoftwareKeyImplementation(unittest.TestCase):
             alice_pub_str == alice_sk.public_key
         ), "Alice's test vector does not match!"
         bob_sk = SoftwareKey(bob_priv_str)
-        assert (
-            bob_pub_str == bob_sk.public_key
-        ), "Bob's test vector does not match!"
+        assert bob_pub_str == bob_sk.public_key, "Bob's test vector does not match!"
 
     def test_compute_key(self):
         alice_sk = SoftwareKey(alice_priv_str)
@@ -79,13 +76,9 @@ class TestSoftwareKeyImplementation(unittest.TestCase):
 
     def test_bytes_conversion(self):
         alice_sk = SoftwareKey(alice_priv_str)
-        assert alice_pub_str == bytes(
-            alice_sk
-        ), "Alice's test vector does not match!"
+        assert alice_pub_str == bytes(alice_sk), "Alice's test vector does not match!"
         bob_sk = SoftwareKey(bob_priv_str)
-        assert bob_pub_str == bytes(
-            bob_sk
-        ), "Bob's test vector does not match!"
+        assert bob_pub_str == bytes(bob_sk), "Bob's test vector does not match!"
 
     def test_only_public(self):
         self.assertRaises(Crypt4GHKeyException, _only_public_write)

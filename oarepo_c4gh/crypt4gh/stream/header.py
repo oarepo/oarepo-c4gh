@@ -15,7 +15,6 @@ from typing import Union
 from ..common.header import Header
 from .header_packet import DEFAULT_MAX_PACKET_LENGTH
 
-
 CRYPT4GH_MAGIC = b"crypt4gh"
 
 # Chosen by a fair dice roll
@@ -39,9 +38,7 @@ def check_crypt4gh_magic(magic_bytes: bytes) -> None:
             f"Cannot read enough magic bytes {magic_bytes_len}"
         )
     if magic_bytes != CRYPT4GH_MAGIC:
-        raise Crypt4GHHeaderException(
-            f"Incorrect Crypt4GH magic: {magic_bytes}"
-        )
+        raise Crypt4GHHeaderException(f"Incorrect Crypt4GH magic: {magic_bytes}")
 
 
 class StreamHeader(Header):
@@ -76,12 +73,8 @@ class StreamHeader(Header):
         check_crypt4gh_magic(self._magic_bytes)
         self._version = read_crypt4gh_stream_le_uint32(istream, "version")
         if self._version != 1:
-            raise Crypt4GHHeaderException(
-                f"Invalid Crypt4GH version {self._version}"
-            )
-        self._packet_count = read_crypt4gh_stream_le_uint32(
-            istream, "packet count"
-        )
+            raise Crypt4GHHeaderException(f"Invalid Crypt4GH version {self._version}")
+        self._packet_count = read_crypt4gh_stream_le_uint32(istream, "packet count")
         if max_packets is not None and self._packet_count > max_packets:
             raise Crypt4GHHeaderException(
                 f"Too many header packets {self._packet_count} "
@@ -136,9 +129,7 @@ class StreamHeader(Header):
                 self._reader_keys, self._istream, self._max_packet_length
             )
             if packet.is_data_encryption_parameters:
-                self._deks.add_dek(
-                    DEK(packet.data_encryption_key, packet.reader_key)
-                )
+                self._deks.add_dek(DEK(packet.data_encryption_key, packet.reader_key))
             self._packets.append(packet)
             if packet.is_edit_list:
                 assert (
@@ -148,9 +139,7 @@ class StreamHeader(Header):
                 if _edit_list is None:
                     _edit_list = packet.lengths
                 else:
-                    assert (
-                        packet.lengths == _edit_list
-                    ), "multiple different edit lists"
+                    assert packet.lengths == _edit_list, "multiple different edit lists"
             if self._analyzer is not None:
                 self._analyzer.analyze_packet(packet)
         self._reader_keys = None

@@ -1,6 +1,4 @@
-"""Protocol for header implementation.
-
-"""
+"""Protocol for header implementation."""
 
 from typing import Protocol, abstractmethod
 
