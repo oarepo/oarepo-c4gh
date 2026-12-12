@@ -59,6 +59,7 @@ jobs:
 
       - name: Run tests
         run: |
+          apt -y install build-essential libpcsclite-dev python3-dev
           ./run-tests.sh
       
       - name: Freeze packages
