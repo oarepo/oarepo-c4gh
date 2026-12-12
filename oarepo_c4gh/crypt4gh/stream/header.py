@@ -13,6 +13,7 @@ from ..dek import DEK
 from ..analyzer import Analyzer
 from typing import Union
 from ..common.header import Header
+from .header_packet import DEFAULT_MAX_PACKET_LENGTH
 
 
 CRYPT4GH_MAGIC = b"crypt4gh"
@@ -52,7 +53,7 @@ class StreamHeader(Header):
         istream: io.RawIOBase,
         analyzer: Analyzer = None,
         max_packets: int = None,
-        max_packet_length: int = None,
+        max_packet_length: int = DEFAULT_MAX_PACKET_LENGTH,
     ) -> None:
         """Checks the Crypt4GH container signature, version and header
         packet count. The header packets are loaded lazily when needed.

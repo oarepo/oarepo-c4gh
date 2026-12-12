@@ -14,9 +14,15 @@ from nacl.bindings import crypto_aead_chacha20poly1305_ietf_decrypt
 from nacl.exceptions import CryptoError
 from ...exceptions import Crypt4GHHeaderPacketException
 
+import sys
+
 # length (4) + encryption method (4) + writer key (32) + nonce (12) + MAC (16)
 MIN_PACKET_LENGTH = 68
 
+# Derive maximum reasonable packet length from what is to be expected
+ENCRYPTION_METHOD_PACKET_LENGTH : int = MIN_PACKET_LENGTH + 40
+COMMON_EDIT_LIST_PACKET_LENGTH : int = MIN_PACKET_LENGTH + 24
+DEFAULT_MAX_PACKET_LENGTH : int = max(ENCRYPTION_METHOD_PACKET_LENGTH, COMMON_EDIT_LIST_PACKET_LENGTH)
 
 class StreamHeaderPacket(HeaderPacket):
     """Loads the header packet from stream."""
@@ -25,7 +31,7 @@ class StreamHeaderPacket(HeaderPacket):
         self,
         reader_keys: KeyCollection,
         istream: io.RawIOBase,
-        max_length: int = None,
+        max_length: int = DEFAULT_MAX_PACKET_LENGTH,
     ) -> None:
         """Tries parsing a single packet from given input stream and
         stores it for future processing. If it is possible to decrypt
