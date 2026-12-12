@@ -17,5 +17,6 @@ pip install -U setuptools pip wheel pytest pytest-cov
 #echo "Installing oarepo version $OAREPO_VERSION"
 #pip install "oarepo==${OAREPO_VERSION}.*"
 pip install -e ".[tests]"
+pip install -e ".[yubikey]"
 
 pytest -v -x tests
