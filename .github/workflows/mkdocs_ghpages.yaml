@@ -41,6 +41,7 @@ jobs:
           . .venv/bin/activate
           pip install -e .[dev]
           zensical build
+          pip install -e ".[yubikey]"
           pytest -x tests --ignore=docs --cov=oarepo_c4gh --cov-report=html:site/cov_html
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
