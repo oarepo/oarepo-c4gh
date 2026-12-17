@@ -1,7 +1,14 @@
 import unittest
-from oarepo_c4gh.key.yubikey import PIVYubiKey
 from unittest.mock import patch
-from ykman.device import list_all_devices
+from pytest import mark
+
+try:
+    from oarepo_c4gh.key.yubikey import PIVYubiKey
+    from ykman.device import list_all_devices
+    yk_not_supported = False
+except ModuleNotFoundError:
+    yk_not_supported = True
+
 import contextlib
 import io
 from oarepo_c4gh.exceptions import Crypt4GHKeyException
@@ -77,9 +84,11 @@ class MockPIVYubiKey:
 
 class TestYubiKeyPIV(unittest.TestCase):
 
+    @mark.skipif(yk_not_supported, reason="YubiKey libraries not installed")
     def test_construction(self):
         pivyk = PIVYubiKey("1234")
 
+    @mark.skipif(yk_not_supported, reason="YubiKey libraries not installed")
     def test_public_key(self):
         with patch.object(
             PIVYubiKey, "_list_all_devices", return_value=[[MockPIVYubiKey(), 1]]
@@ -87,6 +96,7 @@ class TestYubiKeyPIV(unittest.TestCase):
             pivyk = PIVYubiKey("1234")
             pk = pivyk.public_key
 
+    @mark.skipif(yk_not_supported, reason="YubiKey libraries not installed")
     def test_real_list_all_devices(self):
         with contextlib.redirect_stderr(io.StringIO()):
             try:
@@ -95,6 +105,7 @@ class TestYubiKeyPIV(unittest.TestCase):
             except:
                 pass
 
+    @mark.skipif(yk_not_supported, reason="YubiKey libraries not installed")
     def test_public_key_failure(self):
         with self.assertRaisesRegex(Crypt4GHKeyException, "not contain"):
             with patch.object(
@@ -103,6 +114,7 @@ class TestYubiKeyPIV(unittest.TestCase):
                 pivyk = PIVYubiKey("1234")
                 pk = pivyk.public_key
 
+    @mark.skipif(yk_not_supported, reason="YubiKey libraries not installed")
     def test_ecdh_point(self):
         with patch.object(
             PIVYubiKey, "_list_all_devices", return_value=[[MockPIVYubiKey(2), 1]]
