@@ -10,12 +10,12 @@ such as timeouts, stuck clients etc.
 Note: Python's implementation of HTTP server should not be used
 in production as it has not received any security review. That
 is why this socket-based mini-http protocol was created as we
-do not want to use 3-rd party libraries such as waitress.
+do not want to use 3-rd party libraries such as uwsgi (no longer
+maintained) or waitress.
 """
-import contextlib
-
 import asyncio
 import binascii
+import contextlib
 import logging
 import threading
 import time
@@ -28,7 +28,7 @@ from nacl.exceptions import CryptoError
 from ..exceptions import Crypt4GHKeyException
 from .external import ExternalKey
 
-log = logging.getLogger(__name__)
+log = logging.getLogger("key-server")
 
 MAX_HEADER_SIZE = 1024
 """Default limit for the request line and for all header lines together."""
@@ -76,7 +76,7 @@ class RequestContext:
         return (time.monotonic() - self.start) * 1000
 
 
-class KeyServer:
+class AsyncHttpPathKeyServer:
     """Hardened HTTP/1.0 asyncio server to be used with the HTTPKey.
 
     Serves `GET /<key alias>/<suffix>/<hex point>` and `GET /_health`.
