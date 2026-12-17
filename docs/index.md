@@ -3,7 +3,8 @@ Public Crypt4GH API
 
 A Crypt4GH container processing library.
 
-Copyright (c) 2024-2025 Dominik Pantůček <dominik.pantucek@trustica.cz>
+Copyright (c) 2024-2026 Dominik Pantůček <dominik.pantucek@trustica.cz>,
+Miroslav Šimek <simekmiroslav@cesnet.cz>
 
 Distributed under MIT license - see LICENSE for details.
 

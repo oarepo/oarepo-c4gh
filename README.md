@@ -4,7 +4,8 @@ Crypt4GH Processing
 
 A Crypt4GH container processing library.
 
-Copyright (c) 2024 Dominik Pantůček <dominik.pantucek@trustica.cz>
+Copyright (c) 2024-2026 Dominik Pantůček <dominik.pantucek@trustica.cz>,
+Miroslav Šimek <simekmiroslav@cesnet.cz>
 
 Distributed under MIT license - see LICENSE for details.
 
